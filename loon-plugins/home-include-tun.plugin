@@ -1,0 +1,5 @@
+#!name = 家里网段进TUN
+#!desc = 让 192.168.2.0/24 进入 Loon TUN，配合 AllHome 子网路由在外面访问家里设备
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Domestic.png
+[General]
+include-tun = 192.168.2.0/24
