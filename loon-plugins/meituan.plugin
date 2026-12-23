@@ -2,6 +2,7 @@
 #!desc = ZenMoFiShi 美团去广告（MT.snippet 2026.10.25 转 Loon）：拦 shark 广告域名/HTTPDNS，精简底栏/个人中心/搜索热词/购物车/开屏
 #!author = ZenMoFiShi (converted by Kai)
 #!tag = 去广告
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8d/a7/7a/8da77abf-ab16-05f2-9968-4664e0376795/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN,shark-mt.meituan.com,REJECT
