@@ -1,5 +1,5 @@
 #!name=美团+点评去开屏（精简版）
-#!desc=只去开屏，其他都不动。美团外卖：拦 xianfu 全屏素材图（2026-12-25 抓包确认）；美团主App：清 startupPicture 开屏素材；大众点评：拦 loadsplashconfig 开屏配置。温和版，无硬拦域名。装这个就关掉旧的美团去广告、点评去广告、美团外卖去开屏三个插件，避免打架。首次使用建议卸载重装清缓存。
+#!desc=只去开屏，其他都不动。v2（2026-12-25 全网核查）：美团外卖开屏配置接口 wmapi.meituan.com/api/v7/loadInfo|openscreen|startpicture 返回空 JSON（参考 ForestofTime Surge 模块，返回成功空数据避免触发旧缓存），外加 xianfu 全屏素材拦截（抓包确认）；美团主App清 startupPicture；大众点评拦 loadsplashconfig。温和版，无硬拦域名。装这个就关掉旧的美团去广告、点评去广告。首次使用建议卸载重装清缓存。
 #!author=Kai
 #!tag=去广告
 #!system=ios
@@ -8,6 +8,8 @@
 #!date=2026-12-25
 
 [Rewrite]
+# 美团外卖开屏配置：返回空 JSON（不要拒绝连接，拒绝会触发旧缓存）
+request if ${url} ~= /^https:\/\/wmapi\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)/i then reject_dict(200)
 # 美团外卖开屏素材
 request if ${url} ~= /^https:\/\/p[01]\.meituan\.net\/xianfu\/[^\/]+@1284w/i then reject(404)
 # 美团主App开屏
@@ -16,4 +18,4 @@ response if ${url} ~= /^https:\/\/mop\.meituan\.com\/api\/entryModule\/startupPi
 request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/loadsplashconfig\.bin/i then reject(404)
 
 [MitM]
-hostname = p0.meituan.net, p1.meituan.net, mop.meituan.com, mapi.dianping.com
+hostname = wmapi.meituan.com, p0.meituan.net, p1.meituan.net, mop.meituan.com, mapi.dianping.com
