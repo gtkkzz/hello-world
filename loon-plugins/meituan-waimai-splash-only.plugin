@@ -1,0 +1,15 @@
+#!name=美团外卖去开屏（精简版）
+#!desc=只去美团外卖开屏，其他都不动。开屏配置接口 wmapi.meituan.com/api/v*/loadInfo|openscreen|startpicture 返回空 JSON（参考 ForestofTime Surge 模块/blackmatrix7，返回成功空数据避免触发旧缓存），外加 xianfu 全屏素材拦截（2026-12-25 抓包确认）。温和版，无硬拦域名。首次使用建议卸载重装清缓存。
+#!author=Kai
+#!tag=去广告
+#!system=ios
+#!loon_version=3.5.1(998)
+#!icon=https://raw.githubusercontent.com/ishowshu/loon/main/icon/meituan.png
+#!date=2026-12-25
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/wmapi\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/p[01]\.meituan\.net\/xianfu\/[^\/]+@1284w/i then reject(404)
+
+[MitM]
+hostname = wmapi.meituan.com, p0.meituan.net, p1.meituan.net
