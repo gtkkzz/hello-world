@@ -1,0 +1,35 @@
+#!name=拼多多去开屏+多多视频（精简版）
+#!desc=只做两件事：去开屏广告、移除底栏多多视频。开屏部分取自可莉 PinDuoDuo_remove_ads 的域名拦截与防绕过（HTTPDNS/QUIC）；多多视频取其底栏 jq，只保留首页/聊天/个人中心。首页、个人中心、订单、聊天等其他精简一律不动。需开启 MitM 并信任证书；首次使用建议卸载重装拼多多清缓存。
+#!author=Kai（基于可莉 PinDuoDuo_remove_ads 精简）
+#!tag=去广告
+#!system=ios
+#!loon_version=3.5.1(998)
+#!icon=https://hub.kelee.one/icons/app/PinDuoDuo.png
+#!date=2026-12-25
+
+[Rule]
+# 防绕过：拦截 HTTPDNS 与 QUIC
+AND, ((URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
+AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
+AND, ((DOMAIN, api.pinduoduo.com), (PROTOCOL, QUIC)), REJECT
+# 开屏/广告投放与素材域名（可莉原版拦截名单）
+DOMAIN, titan.pinduoduo.com, REJECT
+DOMAIN, xg.pinduoduo.com, REJECT
+DOMAIN, cdl-1.pddpic.com, REJECT
+DOMAIN, cdl-p2.pddpic.com, REJECT
+DOMAIN, cd-1.pddpic.com, REJECT
+DOMAIN, apm.pinduoduo.com, REJECT
+DOMAIN, th-b.pinduoduo.com, REJECT
+DOMAIN, ta.pinduoduo.com, REJECT
+DOMAIN, th.pinduoduo.com, REJECT
+DOMAIN, th-a.pinduoduo.com, REJECT
+DOMAIN, ta-a.pinduoduo.com, REJECT
+DOMAIN, meta.pinduoduo.com, REJECT
+DOMAIN, apm-a.pinduoduo.com, REJECT
+
+[Rewrite]
+# 移除底栏多多视频：底栏只保留首页/聊天/个人中心
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\?/i then response.json.jq(".result.bottom_tabs? |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\"))) | .result.buffer_bottom_tabs? |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\")))")
+
+[MitM]
+hostname = api.pinduoduo.com
