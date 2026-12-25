@@ -1,5 +1,5 @@
 #!name=拼多多去开屏+多多视频（精简版）
-#!desc=只做两件事：去开屏广告、移除底栏多多视频。开屏部分取自可莉 PinDuoDuo_remove_ads 的域名拦截与防绕过（HTTPDNS/QUIC）；多多视频取其底栏 jq，只保留首页/聊天/个人中心。首页、个人中心、订单、聊天等其他精简一律不动。需开启 MitM 并信任证书；首次使用建议卸载重装拼多多清缓存。
+#!desc=只做两件事：去开屏广告、移除底栏多多视频。开屏部分取自可莉 PinDuoDuo_remove_ads 的域名拦截与防绕过（HTTPDNS/QUIC）；多多视频取其底栏 jq，只删多多视频，点我领券等其他入口保留。首页、个人中心、订单、聊天等其他精简一律不动。需开启 MitM 并信任证书；首次使用建议卸载重装拼多多清缓存。
 #!author=Kai（基于可莉 PinDuoDuo_remove_ads 精简）
 #!tag=去广告
 #!system=ios
@@ -28,8 +28,8 @@ DOMAIN, meta.pinduoduo.com, REJECT
 DOMAIN, apm-a.pinduoduo.com, REJECT
 
 [Rewrite]
-# 移除底栏多多视频：底栏只保留首页/聊天/个人中心
-response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\?/i then response.json.jq(".result.bottom_tabs? |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\"))) | .result.buffer_bottom_tabs? |= map(select(.link | IN(\"index.html\", \"chat_list.html\", \"personal.html\")))")
+# 移除底栏多多视频：底栏只删多多视频，点我领券等其他入口保留
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\?/i then response.json.jq(".result.bottom_tabs? |= map(select(.link != \"pdd_live_tab_list.html\")) | .result.buffer_bottom_tabs? |= map(select(.link != \"pdd_live_tab_list.html\"))")
 
 [MitM]
 hostname = api.pinduoduo.com
