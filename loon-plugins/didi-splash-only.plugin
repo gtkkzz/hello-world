@@ -1,0 +1,20 @@
+#!name=滴滴去开屏广告（精简版）
+#!desc=只去除滴滴开屏广告，不动其他页面。温和版：只拦广告推送网关两个域名（开屏素材下发通道），加一条 toggles 改写禁用证书锁定；不拦其他域名。参考可莉滴滴去广告开屏部分，2026-12-25 抓包核对（本次冷启动未出开屏，素材为缓存/网关下发）。首次使用建议卸载重装清缓存。
+#!author=Kai（参考可莉 DiDi_remove_ads 开屏部分）
+#!tag=去广告
+#!system=ios
+#!loon_version=3.5.1(998)
+#!icon=https://hub.kelee.one/icons/app/DiDi.png
+#!date=2026-12-25
+
+[Rule]
+# 广告推送网关（开屏素材下发）
+DOMAIN,gwp.xiaojukeji.com,REJECT
+DOMAIN,gwpgz.diditaxi.com.cn,REJECT
+
+[Rewrite]
+# 移除广告推送网关备用配置、禁用 SSL 证书锁定
+response if ${url} ~= /^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles\?/i then response.json.jq(".data |= map(select(.name != \"isUseNetConnectivity\") | .assign.args.rootca_pin = 0 | .assign.args.sni_list = {})")
+
+[MitM]
+hostname = as.xiaojukeji.com
