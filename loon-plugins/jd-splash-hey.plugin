@@ -1,0 +1,38 @@
+#!name = 京东去开屏广告（Hey版精简）
+#!desc = 在 Hey-sayiwanna JDPure v22 基础上只保留去开屏：防绕过规则（私有长连接/QUIC/HTTPDNS 用 REJECT-NO-DROP）+ 加密头剥离 + 脚本只处理 basicConfig/start。首页/商品页/弹窗等净化全部去掉。需开启 MitM 并信任证书。
+#!author = Hey-sayiwanna（精简 by Kai）
+#!homepage = https://github.com/Hey-sayiwanna/Surge-Modules
+#!system = iOS,iPadOS
+#!tag = 去广告
+
+[Rule]
+# 仅在核心 API 网关上阻断 443 私有非 TLS 长连接，防止绕过 MitM（Hey 原版）
+AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+# 阻断 QUIC 与京东云 HTTPDNS（Hey 原版）
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+DOMAIN,dns.jd.com,REJECT-NO-DROP
+DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
+IP-CIDR,101.124.19.122/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.224.222.208/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,106.39.206.21/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,106.39.206.25/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,106.39.206.70/32,REJECT-NO-DROP,no-resolve
+IP-CIDR6,2402:db40:5100:1011::5/128,REJECT-NO-DROP,no-resolve
+URL-REGEX,^https?:\/\/dns\.jd\.com\/,REJECT-NO-DROP
+
+[Rewrite]
+# 剥离网关响应加密协商头，确保返回明文 JSON（Hey 原版，范围收窄到核心网关）
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+
+[Script]
+# 只处理 basicConfig 与 start（开屏），Hey 原脚本
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start)(?:&|$) script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JD/JDPure.v23.js, requires-body=true, timeout=10, tag=京东去开屏广告Hey版
+
+[Mitm]
+hostname = api.m.jd.com, beta-api.m.jd.com
