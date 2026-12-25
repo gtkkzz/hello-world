@@ -1,0 +1,19 @@
+#!name=美团+点评去开屏（精简版）
+#!desc=只去开屏，其他都不动。美团外卖：拦 xianfu 全屏素材图（2026-12-25 抓包确认）；美团主App：清 startupPicture 开屏素材；大众点评：拦 loadsplashconfig 开屏配置。温和版，无硬拦域名。装这个就关掉旧的美团去广告、点评去广告、美团外卖去开屏三个插件，避免打架。首次使用建议卸载重装清缓存。
+#!author=Kai
+#!tag=去广告
+#!system=ios
+#!loon_version=3.5.1(998)
+#!icon=https://raw.githubusercontent.com/ishowshu/loon/main/icon/meituan.png
+#!date=2026-12-25
+
+[Rewrite]
+# 美团外卖开屏素材
+request if ${url} ~= /^https:\/\/p[01]\.meituan\.net\/xianfu\/[^\/]+@1284w/i then reject(404)
+# 美团主App开屏
+response if ${url} ~= /^https:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then response.json.jq("if .resourcesMap.startupPicArea? then .resourcesMap.startupPicArea = [] else . end | if .resource.startupPicArea? then .resource.startupPicArea = [] else . end | if .data.resourcesMap.startupPicArea? then .data.resourcesMap.startupPicArea = [] else . end | if .data.resource.startupPicArea? then .data.resource.startupPicArea = [] else . end")
+# 大众点评开屏配置
+request if ${url} ~= /^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/loadsplashconfig\.bin/i then reject(404)
+
+[MitM]
+hostname = p0.meituan.net, p1.meituan.net, mop.meituan.com, mapi.dianping.com
