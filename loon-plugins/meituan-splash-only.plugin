@@ -1,6 +1,6 @@
 #!name=美团外卖去开屏广告（精简版）
-#!desc=只去除美团/美团外卖开屏广告，不动其他页面。温和版：只改写开屏接口 mop.meituan.com/api/entryModule/startupPicture，把 startupPicArea 素材清空；不硬拦域名、不拦 HTTPDNS/QUIC。需开启 MitM 并信任证书；首次使用建议卸载重装清缓存。
-#!author=Kai（开屏接口参考 ZenmoFeiShi/aoomee 美团插件，2026-12-25 抓包核对）
+#!desc=只去除美团外卖开屏广告。v2 自己抓包写：2026-12-25 两次冷启动抓包确认，美团外卖不走 mop startupPicture 接口，开屏素材是 p0/p1.meituan.net/xianfu/ 下的 1284w 全屏图，配置走二进制通道改不了；温和做法是只拦这些全屏素材图的下载，素材下不来下次冷启动就没开屏。不拦其他图片和域名。首次使用需卸载重装清掉已缓存素材。
+#!author=Kai（2026-12-25 抓包自制）
 #!tag=去广告
 #!system=ios
 #!loon_version=3.5.1(998)
@@ -8,7 +8,8 @@
 #!date=2026-12-25
 
 [Rewrite]
-response if ${url} ~= /^https:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then response.json.jq("if .resourcesMap.startupPicArea? then .resourcesMap.startupPicArea = [] else . end | if .resource.startupPicArea? then .resource.startupPicArea = [] else . end | if .data.resourcesMap.startupPicArea? then .data.resourcesMap.startupPicArea = [] else . end | if .data.resource.startupPicArea? then .data.resource.startupPicArea = [] else . end")
+# 只拦开屏全屏素材图（xianfu 目录 1284w），首页图/商家图不受影响
+request if ${url} ~= /^https:\/\/p[01]\.meituan\.net\/xianfu\/[^\/]+@1284w/i then reject(404)
 
 [MitM]
-hostname = mop.meituan.com
+hostname = p0.meituan.net, p1.meituan.net
