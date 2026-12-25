@@ -1,0 +1,26 @@
+#!name=京东去开屏广告（精简版）
+#!desc=只去除京东 App 开屏广告，不动首页/订单/我的/弹窗等其他内容。原理参考 Hey-sayiwanna JDPure v22 的开屏部分：防绕过 MitM（QUIC/HTTPDNS/私有长连接）+ 剥离响应加密协商头 + 脚本只清 functionId=start 的开屏素材。需开启 MitM 并信任证书；首次使用建议卸载重装京东清掉已缓存的开屏素材。
+#!author=Kai（开屏原理参考 Hey-sayiwanna）
+#!tag=去广告
+#!system=ios
+#!loon_version=3.2.1(734)
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
+#!date=2026-12-25
+
+[Rule]
+# 防核心网关绕过 MitM（只针对 api 网关，不扩大到整个 jd.com）
+AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+DOMAIN,dns.jd.com,REJECT-NO-DROP
+DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
+
+[Rewrite]
+# 剥离网关响应加密协商头，让服务端返回明文 JSON，脚本才能清开屏字段
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+
+[Script]
+http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=start(?:&|$) script-path=https://raw.githubusercontent.com/gtkkzz/hello-world/main/loon-plugins/jd-splash.js, requires-body=true, timeout=10, tag=京东去开屏广告
+
+[MitM]
+hostname = api.m.jd.com, beta-api.m.jd.com
