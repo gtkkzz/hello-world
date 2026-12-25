@@ -1,0 +1,14 @@
+#!name=美团外卖去开屏广告（精简版）
+#!desc=只去除美团/美团外卖开屏广告，不动其他页面。温和版：只改写开屏接口 mop.meituan.com/api/entryModule/startupPicture，把 startupPicArea 素材清空；不硬拦域名、不拦 HTTPDNS/QUIC。需开启 MitM 并信任证书；首次使用建议卸载重装清缓存。
+#!author=Kai（开屏接口参考 ZenmoFeiShi/aoomee 美团插件，2026-12-25 抓包核对）
+#!tag=去广告
+#!system=ios
+#!loon_version=3.5.1(998)
+#!icon=https://raw.githubusercontent.com/ishowshu/loon/main/icon/meituan.png
+#!date=2026-12-25
+
+[Rewrite]
+response if ${url} ~= /^https:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then response.json.jq("if .resourcesMap.startupPicArea? then .resourcesMap.startupPicArea = [] else . end | if .resource.startupPicArea? then .resource.startupPicArea = [] else . end | if .data.resourcesMap.startupPicArea? then .data.resourcesMap.startupPicArea = [] else . end | if .data.resource.startupPicArea? then .data.resource.startupPicArea = [] else . end")
+
+[MitM]
+hostname = mop.meituan.com
