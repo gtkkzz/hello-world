@@ -1,0 +1,13 @@
+#!name=麦当劳去开屏广告（精简版）
+#!desc=只去除麦当劳 App 开屏广告，其他页面不动。2026-12-25 抓包确认开屏接口为 api2.mcd.cn/bff/portal/home/splash，响应 data.list 为开屏素材列表，插件将其清空。需开启 MitM 并信任证书；首次使用建议卸载重装麦当劳清缓存。
+#!author=Kai（抓包自制）
+#!tag=去广告
+#!system=ios
+#!loon_version=3.5.1(998)
+#!date=2026-12-25
+
+[Rewrite]
+response if ${url} ~= /^https:\/\/api2\.mcd\.cn\/bff\/portal\/home\/splash/i then response.json.jq(".data.list = []")
+
+[MitM]
+hostname = api2.mcd.cn
