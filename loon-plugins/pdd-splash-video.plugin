@@ -1,34 +1,16 @@
 #!name=拼多多去开屏+多多视频（精简版）
-#!desc=只做两件事：去开屏广告、移除底栏多多视频。开屏部分取自可莉 PinDuoDuo_remove_ads 的域名拦截与防绕过（HTTPDNS/QUIC）；多多视频取其底栏 jq，只删多多视频，点我领券等其他入口保留。首页、个人中心、订单、聊天等其他精简一律不动。需开启 MitM 并信任证书；首次使用建议卸载重装拼多多清缓存。
-#!author=Kai（基于可莉 PinDuoDuo_remove_ads 精简）
+#!desc=只做两件事：去开屏广告、移除底栏多多视频（点我领券保留）。v2 温和版：2026-12-25 抓包确认开屏接口为 api.pinduoduo.com/api/cappuccino/splash，直接对该接口返回空数据；删掉 v1 的整组广告域名硬拦与 HTTPDNS/QUIC 拦截，降低风控。需开启 MitM 并信任证书；首次使用建议卸载重装拼多多清缓存。
+#!author=Kai（抓包自制，底栏写法参考可莉）
 #!tag=去广告
 #!system=ios
 #!loon_version=3.5.1(998)
 #!icon=https://hub.kelee.one/icons/app/PinDuoDuo.png
 #!date=2026-12-25
 
-[Rule]
-# 防绕过：拦截 HTTPDNS 与 QUIC
-AND, ((URL-REGEX, "^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
-AND, ((URL-REGEX, "^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"), (USER-AGENT, "*com.xunmeng.pinduoduo*")), REJECT
-AND, ((DOMAIN, api.pinduoduo.com), (PROTOCOL, QUIC)), REJECT
-# 开屏/广告投放与素材域名（可莉原版拦截名单）
-DOMAIN, titan.pinduoduo.com, REJECT
-DOMAIN, xg.pinduoduo.com, REJECT
-DOMAIN, cdl-1.pddpic.com, REJECT
-DOMAIN, cdl-p2.pddpic.com, REJECT
-DOMAIN, cd-1.pddpic.com, REJECT
-DOMAIN, apm.pinduoduo.com, REJECT
-DOMAIN, th-b.pinduoduo.com, REJECT
-DOMAIN, ta.pinduoduo.com, REJECT
-DOMAIN, th.pinduoduo.com, REJECT
-DOMAIN, th-a.pinduoduo.com, REJECT
-DOMAIN, ta-a.pinduoduo.com, REJECT
-DOMAIN, meta.pinduoduo.com, REJECT
-DOMAIN, apm-a.pinduoduo.com, REJECT
-
 [Rewrite]
-# 移除底栏多多视频：底栏只删多多视频，点我领券等其他入口保留
+# 去开屏：开屏接口返回空数据
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/cappuccino\/splash/i then reject_dict(200)
+# 移除底栏多多视频：只删多多视频，点我领券等其他入口保留
 response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\?/i then response.json.jq(".result.bottom_tabs? |= map(select(.link != \"pdd_live_tab_list.html\")) | .result.buffer_bottom_tabs? |= map(select(.link != \"pdd_live_tab_list.html\"))")
 
 [MitM]
