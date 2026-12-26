@@ -1,5 +1,5 @@
 #!name = 美团+点评去开屏（合并精简版）
-#!desc = 只去开屏，其他都不动。美团主App清 startupPicture 的 startupPicArea（逻辑同 ZenmoFeiShi MT.js），大众点评拦 loadsplashconfig（同 SummerSun 点评插件）。带最小防绕过：shark 私有长连接 + httpdns + QUIC 用 REJECT-NO-DROP 逼走 HTTPS 被 MitM 看见，不带原版33条IP硬拦和全部净化脚本。装这个就关掉旧的美团去广告（script.hub转换版）和大众点评去广告。美团外卖不在本插件内。Kai 2026-12-26 合并，用户确认带最小防绕过一起测。
+#!desc = 只去开屏，其他都不动。美团主App清 startupPicture 的 startupPicArea（逻辑同 ZenmoFeiShi MT.js），大众点评拦 loadsplashconfig（同 SummerSun 点评插件）。带最小防绕过：shark 私有长连接 + httpdns + QUIC 用 REJECT 逼走 HTTPS 被 MitM 看见，不带原版33条IP硬拦和全部净化脚本。装这个就关掉旧的美团去广告（script.hub转换版）和大众点评去广告。美团外卖不在本插件内。Kai 2026-12-26 合并，用户确认带最小防绕过一起测。v2：v1 用 REJECT-NO-DROP 实测美团 H-152 网络异常、关插件即好，改回原版普通 REJECT 再测（QUIC 后缀拦法未动，一次只改一个变量）。
 #!author = Kai（合并自 ZenmoFeiShi 美团 / SummerSun 大众点评）
 #!tag = 去广告
 #!system = iOS,iPadOS
@@ -8,20 +8,20 @@
 
 [Rule]
 # 最小防绕过：私有长连接（原版 shark 组，只留美团主App/点评相关）
-DOMAIN,shark-mt.meituan.com,REJECT-NO-DROP
-DOMAIN,shark-dp.meituan.com,REJECT-NO-DROP
-DOMAIN,shark-default.meituan.com,REJECT-NO-DROP
-DOMAIN,shark.dianping.com,REJECT-NO-DROP
+DOMAIN,shark-mt.meituan.com,REJECT
+DOMAIN,shark-dp.meituan.com,REJECT
+DOMAIN,shark-default.meituan.com,REJECT
+DOMAIN,shark.dianping.com,REJECT
 # 最小防绕过：HTTPDNS（原版 httpdns 组）
-DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
-DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
-DOMAIN,httpdnsmultiapi.meituan.com,REJECT-NO-DROP
-DOMAIN,httpdnsmultiapivip.meituan.com,REJECT-NO-DROP
-DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
-DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
+DOMAIN,httpdns.meituan.com,REJECT
+DOMAIN,httpdnsvip.meituan.com,REJECT
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT
 # 最小防绕过：QUIC（替代原版 mquic 通配 + 点评 mapi QUIC）
-AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,dianping.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,dianping.com),(PROTOCOL,QUIC)),REJECT
 
 [Rewrite]
 # 美团主App开屏：清空 startupPicArea（同 MT.js mtqxClearArea 逻辑）
