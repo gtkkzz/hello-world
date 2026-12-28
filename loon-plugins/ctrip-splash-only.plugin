@@ -1,0 +1,13 @@
+#!name=携程去开屏广告（精简版）
+#!desc=只去除携程旅行 App 开屏广告，其他页面和首页横幅不动。2026-12-28 抓包确认（携程 8.99.2）：开屏素材走 m.ctrip.com/restapi/soa2/13916/json/tripAds，响应 seats[].ads[] 中开屏广告的 creativeMaterial.splashExtra 非空（templateType=SPLASH_CIRCLE），插件只删这类广告，横幅（splashExtra 为空）保留。无硬拦域名。需开启 MitM 并信任证书；已缓存的开屏素材（showNum 次内）可能还会播几次，缓存耗尽或重装后消失。
+#!author=Kai（抓包自制）
+#!tag=去广告
+#!system=ios
+#!loon_version=3.5.1(998)
+#!date=2026-12-28
+
+[Rewrite]
+response if ${url} ~= /^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/json\/tripAds/i then response.json.jq(".seats? |= map(.ads |= map(select(.creativeMaterial.splashExtra == null)) | select(.ads | length > 0))")
+
+[MitM]
+hostname = m.ctrip.com
