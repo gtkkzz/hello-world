@@ -1,0 +1,10 @@
+# Tailscale relay direct - NAS 连日本中继不绕代理 (Clash/Mihomo classical rule-provider)
+# 策略不在本文件里, 在 yaml 引用时给 DIRECT: RULE-SET,tailscale-relay-direct,DIRECT
+# 1. DERP 域名直连 (fake-IP 模式下只认 IP 的规则对域名连接不生效, 不能省)
+DOMAIN,derp.592202.xyz
+# 2. 日本机 IPv4/IPv6 + 中继端口 443/3478 直连 (DERP TCP 443 / Peer Relay UDP 443 / STUN UDP 3478; Reality 已换 8443 不受影响)
+AND,((OR,((IP-CIDR,54.168.160.150/32,no-resolve),(IP-CIDR6,2406:da14:170c:9c02:e3b1:be9f:9d97:dbc4/128,no-resolve))),(DST-PORT,443/3478))
+# 3. 直连打洞: NAS 从源端口 41641 发出 UDP, 直连不被代理劫走
+AND,((NETWORK,UDP),(SRC-PORT,41641))
+# 4. STUN 探测直连: 测中继延迟和发现公网地址不绕代理
+AND,((NETWORK,UDP),(DST-PORT,3478))
